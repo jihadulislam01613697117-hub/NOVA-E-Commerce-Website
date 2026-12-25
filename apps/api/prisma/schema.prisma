@@ -1,0 +1,9 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model User { id String @id @default(cuid()) name String email String @unique role UserRole @default(CUSTOMER) orders Order[] createdAt DateTime @default(now()) }
+enum UserRole { CUSTOMER ADMIN }
+model Category { id String @id @default(cuid()) name String slug String @unique products Product[] }
+model Product { id String @id @default(cuid()) name String slug String @unique description String? price Decimal @db.Decimal(10,2) compareAt Decimal? @db.Decimal(10,2) stock Int @default(0) imageUrl String? active Boolean @default(true) categoryId String? category Category? @relation(fields:[categoryId],references:[id]) orderItems OrderItem[] createdAt DateTime @default(now()) }
+model Order { id String @id @default(cuid()) userId String? user User? @relation(fields:[userId],references:[id]) status OrderStatus @default(PENDING) subtotal Decimal @db.Decimal(10,2) deliveryFee Decimal @default(0) total Decimal @db.Decimal(10,2) address Json items OrderItem[] createdAt DateTime @default(now()) }
+model OrderItem { id String @id @default(cuid()) orderId String order Order @relation(fields:[orderId],references:[id]) productId String product Product @relation(fields:[productId],references:[id]) quantity Int price Decimal @db.Decimal(10,2) }
+enum OrderStatus { PENDING CONFIRMED PROCESSING SHIPPED DELIVERED CANCELLED }

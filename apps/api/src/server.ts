@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+const app=express();
+app.use(helmet());
+app.use(cors({origin:process.env.WEB_ORIGIN??'http://localhost:3000'}));
+app.use(express.json());
+app.get('/api/health',(_req,res)=>res.json({status:'ok',service:'NOVA API',timestamp:new Date().toISOString()}));
+app.get('/api/products',(_req,res)=>res.json({message:'Connect Prisma product queries here.',data:[]}));
+const port=Number(process.env.PORT??4000);
+app.listen(port,()=>console.log(`NOVA API running at http://localhost:${port}`));
